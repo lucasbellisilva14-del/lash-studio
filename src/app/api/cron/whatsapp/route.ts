@@ -19,7 +19,7 @@ import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { localDayKey, formatTime } from "@/lib/dates";
 import { buildMessageQueue, type QueueItem } from "@/lib/domain/queue";
-import { acessoBloqueado } from "@/lib/domain/subscription";
+import { whatsappAutomaticoLiberado } from "@/lib/domain/subscription";
 import { firstName } from "@/lib/domain/templates";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import type { TemplateKind } from "@/lib/constants";
@@ -353,7 +353,7 @@ async function rodada() {
     conexoes.filter((c) => c.status === "CONECTADO"),
     ESTUDIOS_EM_PARALELO,
     async (conexao) => {
-      if ((await conferirConexao(conexao, agora)) && conexao.autoSend && !acessoBloqueado(conexao.professional, agora)) {
+      if ((await conferirConexao(conexao, agora)) && conexao.autoSend && whatsappAutomaticoLiberado(conexao.professional, agora)) {
         prontas.push(conexao);
       }
     },

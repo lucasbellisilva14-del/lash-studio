@@ -6,7 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconCheck } from "@/components/ui/icons";
-import { TRIAL_DIAS, codigoSemCartao, normalizeSellerCode, promoAtiva, type PlanKey } from "@/lib/domain/plans";
+import { CARTAO_NO_CADASTRO, TRIAL_DIAS, codigoSemCartao, normalizeSellerCode, promoAtiva, type PlanKey } from "@/lib/domain/plans";
 import { ComecarForm } from "./comecar-form";
 import { LashLogo, LashMark } from "@/components/brand/logo";
 import { acharIndicadora } from "@/lib/domain/referral";
@@ -26,10 +26,10 @@ const PASSOS = [
   { n: "3", t: `Use ${TRIAL_DIAS} dias com tudo liberado`, s: "Cancele quando quiser, direto no app." },
 ];
 
-/** Link de prospecção (vendedora liberada): sem cartão no cadastro. */
+/** Sem cartão no cadastro (o padrão hoje). */
 const PASSOS_SEM_CARTAO = [
   { n: "1", t: "Crie sua conta", s: "Leva 2 minutos. Sem cartão." },
-  { n: "2", t: `Use ${TRIAL_DIAS} dias com tudo liberado`, s: "Com as suas clientes de verdade." },
+  { n: "2", t: `Use ${TRIAL_DIAS} dias grátis`, s: "Com as suas clientes de verdade." },
   { n: "3", t: "Gostou? Assine no fim do teste", s: "Só aí você coloca o cartão." },
 ];
 
@@ -43,7 +43,7 @@ export default async function ComecarPage(props: PageProps<"/comecar">) {
   const planoInicial: PlanKey = planoParam === "empresa" ? "EMPRESA" : "SOLO";
   const codigoInicial = normalizeSellerCode(primeiro(sp.v)) ?? "";
   const indicadora = await acharIndicadora(codigoInicial || null);
-  const semCartao = !indicadora && codigoSemCartao(codigoInicial);
+  const semCartao = !CARTAO_NO_CADASTRO || (!indicadora && codigoSemCartao(codigoInicial));
   const passos = semCartao ? PASSOS_SEM_CARTAO : PASSOS;
 
   return (

@@ -61,7 +61,7 @@ export const DUVIDAS_GERAIS: ConteudoLanding["duvidas"] = [
   },
   {
     p: "Como funciona o teste grátis?",
-    r: `Você tem ${TRIAL_DIAS} dias com tudo liberado. O cartão fica cadastrado e a primeira cobrança só acontece no fim do teste. Cancelou antes, não paga nada.`,
+    r: `Você usa ${TRIAL_DIAS} dias grátis, sem cadastrar cartão. No fim do teste, se gostar, você assina. Durante o teste, as mensagens ficam prontas na Fila para você mandar em um toque; o envio automático pelo WhatsApp é liberado para quem assina.`,
   },
   { p: "Consigo cancelar quando quiser?", r: "Sim, direto no app, sem multa e sem precisar falar com ninguém." },
 ];

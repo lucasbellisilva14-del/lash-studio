@@ -8,7 +8,11 @@ import type { TemplateKind } from "@/lib/constants";
 import { whatsappDisponivel } from "@/lib/whatsapp/evolution";
 import { sincronizarConexao } from "@/lib/whatsapp/conexao";
 import { TIPOS_AUTOMATICOS, TIPOS_PADRAO, tiposLigados } from "@/lib/whatsapp/tipos";
+import Link from "next/link";
+import { whatsappAutomaticoLiberado } from "@/lib/domain/subscription";
 import { PageHeader } from "@/components/ui/page-header";
+import { Card, CardBody } from "@/components/ui/card";
+import { buttonClasses } from "@/components/ui/button";
 import { WhatsappManager } from "./whatsapp-manager";
 
 export const metadata = { title: "WhatsApp" };
@@ -24,6 +28,36 @@ export default async function WhatsappPage() {
   const { professionalId } = await requireOwner();
   const professional = await requireProfessional();
   const tz = professional.timezone;
+
+  // Teste grátis: o automático é de quem assina. A Fila continua em um toque.
+  if (!whatsappAutomaticoLiberado(professional)) {
+    return (
+      <div>
+        <PageHeader
+          title="WhatsApp"
+          subtitle="Confirmações e lembretes saindo sozinhos pelo seu número."
+          backHref="/config"
+        />
+        <Card>
+          <CardBody>
+            <p className="text-[16px] font-semibold text-ink">Liberado para quem assina</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">
+              No teste grátis, suas mensagens ficam prontas na Fila e você manda em um toque. Assinando,
+              as confirmações e os lembretes passam a sair sozinhos pelo seu número, sem você abrir o app.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              <Link href="/assinatura" className={buttonClasses("primary", "md")}>
+                Assinar agora
+              </Link>
+              <Link href="/mensagens" className={buttonClasses("secondary", "md")}>
+                Abrir a Fila
+              </Link>
+            </div>
+          </CardBody>
+        </Card>
+      </div>
+    );
+  }
   const disponivel = whatsappDisponivel();
 
   const { conexao, instavel } = disponivel

@@ -7,7 +7,8 @@
  */
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireOwner } from "@/lib/session";
+import { requireOwner, requireProfessional } from "@/lib/session";
+import { whatsappAutomaticoLiberado } from "@/lib/domain/subscription";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import {
   apagarInstancia,
@@ -33,6 +34,13 @@ export type ResultadoWhatsapp<T = object> = ({ ok: true } & T) | { ok: false; er
 const SEM_SERVIDOR = "O servidor de WhatsApp ainda não está configurado. Fale com o suporte.";
 const FALHA_SERVIDOR = "Não consegui falar com o servidor de WhatsApp. Tente de novo em instantes.";
 
+const SO_ASSINANTE = "O envio automático é liberado para quem assina. Durante o teste, mande pela Fila.";
+
+/** O automático é só de quem assinou (ou está em cortesia). */
+async function liberado(): Promise<boolean> {
+  return whatsappAutomaticoLiberado(await requireProfessional());
+}
+
 function atualizarTelas() {
   revalidatePath("/config/whatsapp");
   revalidatePath("/config");
@@ -45,6 +53,7 @@ export async function conectarWhatsapp(
   telefone?: string,
 ): Promise<ResultadoWhatsapp<EstadoConexao>> {
   const { professionalId } = await requireOwner();
+  if (!(await liberado())) return { ok: false, error: SO_ASSINANTE };
   if (!whatsappDisponivel()) return { ok: false, error: SEM_SERVIDOR };
 
   let numero: string | null = null;
@@ -138,6 +147,7 @@ export async function salvarEnvioAutomatico(input: {
   limite: number;
 }): Promise<ResultadoWhatsapp> {
   const { professionalId } = await requireOwner();
+  if (!(await liberado())) return { ok: false, error: SO_ASSINANTE };
   const tipos = [...new Set(input.tipos)].filter(ehTipoAutomatico);
   if (!(LIMITES_DIARIOS as readonly number[]).includes(input.limite)) {
     return { ok: false, error: "Limite por dia inválido." };

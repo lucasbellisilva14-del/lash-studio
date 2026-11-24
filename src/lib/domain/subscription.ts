@@ -29,6 +29,14 @@ export function acessoBloqueado(p: AssinaturaCampos, now = new Date()): boolean 
   }
 }
 
+/**
+ * Envio automático pelo WhatsApp: só para quem assinou (ATIVA) ou está em
+ * cortesia. No teste grátis as mensagens continuam na Fila, em um toque.
+ */
+export function whatsappAutomaticoLiberado(p: AssinaturaCampos, now = new Date()): boolean {
+  return (p.subscriptionStatus === "ATIVA" || p.subscriptionStatus === "CORTESIA") && !acessoBloqueado(p, now);
+}
+
 export const STATUS_ASSINATURA_LABEL: Record<string, string> = {
   CORTESIA: "Cortesia",
   TRIAL: "Período de teste",

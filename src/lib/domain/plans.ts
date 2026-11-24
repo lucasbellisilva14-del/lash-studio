@@ -37,14 +37,22 @@ export function codigoSemCartao(codigo: string | null | undefined): boolean {
 }
 
 /**
- * A conta criada no site (tráfego, perfil) precisa salvar o cartão antes de
- * entrar no app. Conta de prospecção (signupSource PROSPECCAO) não.
+ * Cartão no cadastro pelo site: DESLIGADO. Todo mundo entra direto no teste
+ * e só coloca o cartão em /assinatura (no fim do teste, cobrança na hora).
+ * Para voltar a pedir o cartão antes de entrar, mude para true.
+ */
+export const CARTAO_NO_CADASTRO: boolean = false;
+
+/**
+ * Com CARTAO_NO_CADASTRO ligado, a conta criada no site (tráfego, perfil)
+ * precisa salvar o cartão antes de entrar no app. Conta de prospecção
+ * (signupSource PROSPECCAO) nunca precisa.
  */
 export function precisaCadastrarCartao(p: {
   signupSource: string;
   subscriptionStatus: string;
 }): boolean {
-  return p.signupSource === "SITE" && p.subscriptionStatus === "TRIAL";
+  return CARTAO_NO_CADASTRO && p.signupSource === "SITE" && p.subscriptionStatus === "TRIAL";
 }
 
 /**

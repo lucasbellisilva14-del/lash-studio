@@ -14,7 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { isEmailTaken } from "@/lib/team";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { criarEstudio } from "@/lib/domain/accounts";
-import { TRIAL_DIAS, codigoSemCartao, isPlanKey, normalizeSellerCode, precoPrimeiroMes, promoAtiva } from "@/lib/domain/plans";
+import { CARTAO_NO_CADASTRO, TRIAL_DIAS, codigoSemCartao, isPlanKey, normalizeSellerCode, precoPrimeiroMes, promoAtiva } from "@/lib/domain/plans";
 import { getAppOrigin, getRequestOrigin } from "@/lib/domain/queue";
 import { assinaturasDisponiveis, criarAssinatura } from "@/lib/mp-subscription";
 import { emailLayout, getEmailProvider } from "@/lib/providers/email";
@@ -70,7 +70,8 @@ export async function comecarAction(_prev: ComecarState, formData: FormData): Pr
   // O mesmo campo serve para a indicação de outra lash e para o código da vendedora.
   const indicadora = await acharIndicadora(sellerCode);
   // Link de prospecção de uma vendedora liberada: teste sem cartão.
-  const semCartao = !indicadora && codigoSemCartao(sellerCode);
+  const prospeccao = !indicadora && codigoSemCartao(sellerCode);
+  const semCartao = !CARTAO_NO_CADASTRO || prospeccao;
 
   const conta = await criarEstudio({
     name,
@@ -80,7 +81,7 @@ export async function comecarAction(_prev: ComecarState, formData: FormData): Pr
     whatsapp: normalizePhone(whatsappBruto),
     plan,
     trialDias: TRIAL_DIAS,
-    signupSource: semCartao ? "PROSPECCAO" : "SITE",
+    signupSource: prospeccao ? "PROSPECCAO" : "SITE",
     sellerCode: indicadora ? null : sellerCode,
     referredById: indicadora?.id ?? null,
     termsAcceptedAt: new Date(),
