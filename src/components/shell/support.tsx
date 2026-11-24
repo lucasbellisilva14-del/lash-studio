@@ -24,7 +24,14 @@ const TIPOS = [
 const initial: SupportState = { ok: false };
 const WHATSAPP = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "").replace(/\D/g, "");
 
-export function SupportButton({ variant = "nav" }: { variant?: "nav" | "row" | "button" }) {
+export function SupportButton({
+  variant = "nav",
+  naMoldura = false,
+}: {
+  variant?: "nav" | "row" | "button";
+  /** Dentro do menu lateral escuro. */
+  naMoldura?: boolean;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -33,7 +40,12 @@ export function SupportButton({ variant = "nav" }: { variant?: "nav" | "row" | "
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-left text-[14px] font-semibold text-ink-soft hover:bg-surface-sunken hover:text-ink transition-colors"
+          className={cn(
+            "flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-left text-[14px] font-semibold transition-colors",
+            naMoldura
+              ? "text-frame-ink-soft hover:bg-frame-hover hover:text-frame-ink"
+              : "text-ink-soft hover:bg-surface-sunken hover:text-ink",
+          )}
         >
           <IconSupport width={19} height={19} />
           Falar com o suporte

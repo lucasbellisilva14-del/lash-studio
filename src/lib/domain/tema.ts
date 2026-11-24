@@ -15,6 +15,32 @@ export function temaPadrao(accent: string, bg: string): boolean {
   );
 }
 
+/** Moldura do tema padrão: o escuro do site, com destaque em lavanda. */
+export const MOLDURA_PADRAO = { frame: "#1D1729", destaque: "#CFC6EA" } as const;
+
+function misturar(a: string, b: string, pesoA: number): string {
+  const canal = (hex: string, i: number) => Number.parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) =>
+      Math.round(canal(a, i) * pesoA + canal(b, i) * (1 - pesoA))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
+
+/**
+ * Moldura (menu, barra inferior e topo do celular): um escuro puxado da cor
+ * do estúdio e um tom claro dela para o item ativo.
+ */
+export function moldura(accent: string): { frame: string; destaque: string } {
+  if (!HEX.test(accent) || accent.toUpperCase() === TEMA_PADRAO.accent) return MOLDURA_PADRAO;
+  return {
+    frame: misturar(accent, "#0f0c16", 0.42),
+    destaque: corClara(accent) ? accent : misturar(accent, "#ffffff", 0.3),
+  };
+}
+
 /** Cor clara demais para texto branco por cima? (luminância relativa) */
 function corClara(hex: string): boolean {
   const canal = (i: number) => {
@@ -32,5 +58,6 @@ function corClara(hex: string): boolean {
  */
 export function temaCss(accent: string, bg: string): string | null {
   if (!HEX.test(accent) || !HEX.test(bg) || temaPadrao(accent, bg)) return null;
-  return `:root{--accent:${accent};--bg:${bg};--background:${bg};--accent-ink:${corClara(accent) ? "#17151e" : "#ffffff"};--accent-soft:color-mix(in srgb,${accent} 10%,white);--accent-strong:color-mix(in srgb,${accent} 85%,black);--accent-hover:color-mix(in srgb,${accent} 88%,black);--accent-glow:color-mix(in srgb,${accent} 50%,white);--surface-sunken:color-mix(in srgb,${bg} 45%,white);--line:color-mix(in srgb,${bg} 70%,#e8e8ed);--cat-aplicacao:color-mix(in srgb,${accent} 12%,white);}`;
+  const m = moldura(accent);
+  return `:root{--frame:${m.frame};--frame-accent:${m.destaque};--frame-accent-ink:${m.frame};--accent:${accent};--bg:${bg};--background:${bg};--accent-ink:${corClara(accent) ? "#17151e" : "#ffffff"};--accent-soft:color-mix(in srgb,${accent} 10%,white);--accent-strong:color-mix(in srgb,${accent} 85%,black);--accent-hover:color-mix(in srgb,${accent} 88%,black);--accent-glow:color-mix(in srgb,${accent} 50%,white);--surface-sunken:color-mix(in srgb,${bg} 45%,white);--line:color-mix(in srgb,${bg} 70%,#e8e8ed);--cat-aplicacao:color-mix(in srgb,${accent} 12%,white);}`;
 }

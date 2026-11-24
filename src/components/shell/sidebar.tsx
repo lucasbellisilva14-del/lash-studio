@@ -78,7 +78,9 @@ function NavItem({
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-10 items-center gap-3 rounded-full px-3.5 text-[14px] font-semibold transition-colors",
-        active ? "bg-accent text-accent-ink" : "text-ink-soft hover:bg-surface-sunken hover:text-ink",
+        active
+          ? "bg-frame-accent text-frame-accent-ink"
+          : "text-frame-ink-soft hover:bg-frame-hover hover:text-frame-ink",
       )}
     >
       <Icon width={19} height={19} strokeWidth={active ? 1.8 : 1.5} />
@@ -130,7 +132,7 @@ export function Sidebar({
   return (
     <aside className="hidden lg:block w-[256px] shrink-0">
       <div className="sticky top-0 h-dvh p-3">
-        <div className="flex h-full flex-col rounded-[24px] bg-surface shadow-[var(--shadow-card)] ring-1 ring-[rgb(23_21_30/0.04)]">
+        <div className="flex h-full flex-col rounded-[24px] bg-frame shadow-[var(--shadow-card)]">
           {/* Identidade do estúdio */}
           <div className="flex items-center gap-3 px-4 pt-5 pb-4">
             {logoUrl ? (
@@ -138,18 +140,18 @@ export function Sidebar({
               <img
                 src={logoUrl}
                 alt=""
-                className="h-10 w-10 rounded-[12px] object-cover ring-1 ring-line bg-surface"
+                className="h-10 w-10 rounded-[12px] object-cover ring-1 ring-frame-line bg-surface"
               />
             ) : (
-              <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-accent text-accent-ink font-bold text-[16px]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-frame-accent text-frame-accent-ink font-bold text-[16px]">
                 {studioName.trim().charAt(0).toUpperCase() || "L"}
               </span>
             )}
             <div className="min-w-0">
-              <p className="truncate text-[14.5px] font-bold leading-5 tracking-[-0.015em] text-ink">
+              <p className="truncate text-[14.5px] font-bold leading-5 tracking-[-0.015em] text-frame-ink">
                 {studioName}
               </p>
-              <p className="truncate text-[12px] text-ink-soft">
+              <p className="truncate text-[12px] text-frame-ink-soft">
                 {equipe ? `${viewer.name} · Equipe` : professionalName}
               </p>
             </div>
@@ -163,7 +165,7 @@ export function Sidebar({
             </div>
             {equipe ? null : (
               <>
-                <div className="mx-3.5 my-3 h-px bg-line" />
+                <div className="mx-3.5 my-3 h-px bg-frame-line" />
                 <div className="space-y-0.5">
                   {GESTAO.map((item) => (
                     <NavItem key={item.href} {...item} active={ativo(pathname, item.href)} />
@@ -180,15 +182,15 @@ export function Sidebar({
               icon={IconSettings}
               active={ativo(pathname, "/config")}
             />
-            <SupportButton variant="nav" />
+            <SupportButton variant="nav" naMoldura />
             {linkPath ? (
               <button
                 type="button"
                 onClick={copiarLink}
-                className="flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-left text-[14px] font-semibold text-ink-soft hover:bg-surface-sunken hover:text-ink transition-colors"
+                className="flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-left text-[14px] font-semibold text-frame-ink-soft hover:bg-frame-hover hover:text-frame-ink transition-colors"
               >
                 {copiado ? (
-                  <IconCheck width={19} height={19} className="text-success" />
+                  <IconCheck width={19} height={19} className="text-frame-accent" />
                 ) : (
                   <IconLink width={19} height={19} />
                 )}
@@ -198,7 +200,7 @@ export function Sidebar({
             <form action={sairDaConta}>
               <button
                 type="submit"
-                className="flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-[14px] font-semibold text-ink-soft hover:bg-danger-soft hover:text-danger transition-colors"
+                className="flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-[14px] font-semibold text-frame-ink-soft hover:bg-frame-hover hover:text-[#ffb4ab] transition-colors"
               >
                 <IconLogout width={19} height={19} />
                 Sair da conta

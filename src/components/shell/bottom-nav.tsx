@@ -30,7 +30,7 @@ const itemsEquipe = [
   { href: "/mais", label: "Mais", icon: IconMore },
 ] as const;
 
-/** Barra inferior do celular: branca, com indicador escuro no item ativo. */
+/** Barra inferior do celular: moldura escura, com o item ativo em destaque claro. */
 export function BottomNav({ isOwner = true }: { isOwner?: boolean }) {
   const pathname = usePathname();
   const lista = isOwner ? items : itemsEquipe;
@@ -42,7 +42,7 @@ export function BottomNav({ isOwner = true }: { isOwner?: boolean }) {
     >
       <div
         className={cn(
-          "mx-auto grid max-w-lg rounded-[24px] bg-surface p-1.5 shadow-[var(--shadow-pop)] ring-1 ring-[rgb(23_21_30/0.06)]",
+          "mx-auto grid max-w-lg rounded-[24px] bg-frame p-1.5 shadow-[var(--shadow-pop)]",
           isOwner ? "grid-cols-6" : "grid-cols-5",
         )}
       >
@@ -63,7 +63,7 @@ export function BottomNav({ isOwner = true }: { isOwner?: boolean }) {
               <span
                 className={cn(
                   "flex h-7 w-11 items-center justify-center rounded-full transition-colors duration-200",
-                  active ? "bg-accent text-accent-ink" : "text-ink-faint",
+                  active ? "bg-frame-accent text-frame-accent-ink" : "text-frame-ink-soft",
                 )}
               >
                 <Icon width={20} height={20} strokeWidth={active ? 1.8 : 1.5} />
@@ -71,7 +71,7 @@ export function BottomNav({ isOwner = true }: { isOwner?: boolean }) {
               <span
                 className={cn(
                   "max-w-full truncate px-0.5 text-[10.5px] font-semibold",
-                  active ? "text-ink" : "text-ink-faint",
+                  active ? "text-frame-ink" : "text-frame-ink-soft",
                 )}
               >
                 {label}

@@ -1,18 +1,15 @@
-/* eslint-disable @next/next/no-img-element */
-
 /** Topo da home: o dia por extenso como título e a saudação embaixo. */
 export function Greeting({
   greeting,
   firstName,
   dateLabel,
-  studioName,
-  logoUrl,
 }: {
   greeting: string;
   firstName: string;
   dateLabel: string;
-  studioName: string;
-  logoUrl: string | null;
+  /** A identidade do estúdio agora fica na moldura (topo do celular, menu no PC). */
+  studioName?: string;
+  logoUrl?: string | null;
 }) {
   return (
     <header className="flex items-start justify-between gap-3">
@@ -23,19 +20,6 @@ export function Greeting({
         <p className="mt-1.5 text-[14px] text-ink-soft">
           {greeting}, {firstName}
         </p>
-      </div>
-      <div className="shrink-0 lg:hidden" aria-hidden>
-        {logoUrl ? (
-          <img
-            src={logoUrl}
-            alt=""
-            className="h-10 w-10 rounded-full object-cover ring-1 ring-line bg-surface"
-          />
-        ) : (
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-ink font-bold text-[15px] shadow-[var(--shadow-card)]">
-            {studioName.trim().charAt(0).toUpperCase() || "L"}
-          </span>
-        )}
       </div>
     </header>
   );

@@ -22,6 +22,15 @@
   --accent-strong: #2a2240;
   --accent-hover: #3a3156;
   --accent-glow: #b9b2cf;
+
+  /* Moldura: menu lateral, barra inferior e topo do celular (o escuro do site) */
+  --frame: #1d1729;
+  --frame-ink: #ffffff;
+  --frame-ink-soft: rgb(255 255 255 / 0.62);
+  --frame-hover: rgb(255 255 255 / 0.08);
+  --frame-line: rgb(255 255 255 / 0.1);
+  --frame-accent: #cfc6ea;
+  --frame-accent-ink: #1d1729;
   --danger: #b42318;
   --danger-soft: #fdecea;
   --warning: #8a5300;
@@ -76,6 +85,13 @@
   --color-accent-strong: var(--accent-strong);
   --color-accent-hover: var(--accent-hover);
   --color-accent-glow: var(--accent-glow);
+  --color-frame: var(--frame);
+  --color-frame-ink: var(--frame-ink);
+  --color-frame-ink-soft: var(--frame-ink-soft);
+  --color-frame-hover: var(--frame-hover);
+  --color-frame-line: var(--frame-line);
+  --color-frame-accent: var(--frame-accent);
+  --color-frame-accent-ink: var(--frame-accent-ink);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);

@@ -4,9 +4,11 @@ import { getTeam } from "@/lib/team";
 import { firstName } from "@/lib/team-shared";
 import { acessoBloqueado } from "@/lib/domain/subscription";
 import { precisaCadastrarCartao } from "@/lib/domain/plans";
-import { temaCss } from "@/lib/domain/tema";
+import { moldura, temaCss } from "@/lib/domain/tema";
 import { assinaturasDisponiveis } from "@/lib/mp-subscription";
 import { diffLocalDays, formatDate } from "@/lib/dates";
+import type { Viewport } from "next";
+import Link from "next/link";
 import { BottomNav } from "@/components/shell/bottom-nav";
 import { PwaRegister } from "@/components/shell/pwa-register";
 import { Sidebar } from "@/components/shell/sidebar";
@@ -22,6 +24,12 @@ import { carregarCobranca, carregarRespostas } from "@/app/(app)/ferramentas/dat
 import { sairDaConta } from "@/components/shell/sign-out-action";
 import { Button } from "@/components/ui/button";
 import { IconLock, IconLogout } from "@/components/ui/icons";
+
+/** A barra de status do celular (Android) acompanha a moldura escura. */
+export async function generateViewport(): Promise<Viewport> {
+  const professional = await requireProfessional();
+  return { themeColor: moldura(professional.accentColor).frame };
+}
 
 /**
  * Shell autenticado. O tema do estúdio (Configurações → Perfil) vale aqui e
@@ -73,6 +81,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
+        <TopoCelular
+          studioName={professional.studioName}
+          logoUrl={professional.logoUrl}
+          quem={viewer.isOwner ? professional.name : `${viewer.name} · Equipe`}
+        />
         {banner ? <TrialBanner info={banner} /> : null}
         <main className="mx-auto w-full max-w-lg grow px-4 pt-5 pb-[calc(168px+env(safe-area-inset-bottom))] lg:max-w-none lg:mx-0 lg:px-10 lg:pt-9 lg:pb-12 lg:flex lg:items-start lg:gap-8 xl:px-12">
           <ContentFrame>
@@ -92,6 +105,38 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       </div>
       <PwaRegister />
       <ScrollMemory />
+    </div>
+  );
+}
+
+/** Topo do celular: a identidade do estúdio na moldura escura (no PC ela fica no menu lateral). */
+function TopoCelular({
+  studioName,
+  logoUrl,
+  quem,
+}: {
+  studioName: string;
+  logoUrl: string | null;
+  quem: string;
+}) {
+  return (
+    <div className="no-print bg-frame pt-[env(safe-area-inset-top)] lg:hidden">
+      <Link href="/" className="mx-auto flex max-w-lg items-center gap-3 px-4 py-3">
+        {logoUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={logoUrl} alt="" className="h-9 w-9 rounded-[11px] bg-surface object-cover ring-1 ring-frame-line" />
+        ) : (
+          <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-frame-accent text-[15px] font-bold text-frame-accent-ink">
+            {studioName.trim().charAt(0).toUpperCase() || "L"}
+          </span>
+        )}
+        <span className="min-w-0">
+          <span className="block truncate text-[14.5px] font-bold leading-5 tracking-[-0.015em] text-frame-ink">
+            {studioName}
+          </span>
+          <span className="block truncate text-[12px] text-frame-ink-soft">{quem}</span>
+        </span>
+      </Link>
     </div>
   );
 }
