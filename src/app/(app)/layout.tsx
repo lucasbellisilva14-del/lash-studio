@@ -5,6 +5,7 @@ import { firstName } from "@/lib/team-shared";
 import { acessoBloqueado } from "@/lib/domain/subscription";
 import { precisaCadastrarCartao } from "@/lib/domain/plans";
 import { moldura, temaCss } from "@/lib/domain/tema";
+import { estadoWhatsapp } from "@/lib/whatsapp/vitrine";
 import { assinaturasDisponiveis } from "@/lib/mp-subscription";
 import { diffLocalDays, formatDate } from "@/lib/dates";
 import type { Viewport } from "next";
@@ -67,6 +68,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     : [null, null];
 
   const tema = temaCss(professional.accentColor, professional.backgroundColor);
+  const whatsapp = viewer.isOwner ? await estadoWhatsapp(professional) : null;
 
   return (
     <div className="min-h-dvh lg:flex">
@@ -78,6 +80,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         slug={professional.slug}
         viewer={{ isOwner: viewer.isOwner, name: viewer.name, memberId: viewer.memberId }}
         noLink={noLink}
+        whatsapp={whatsapp}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">

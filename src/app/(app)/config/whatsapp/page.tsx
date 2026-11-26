@@ -13,9 +13,18 @@ import { whatsappAutomaticoLiberado } from "@/lib/domain/subscription";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardBody } from "@/components/ui/card";
 import { buttonClasses } from "@/components/ui/button";
+import { ConversaExemplo } from "@/components/whatsapp/vitrine";
+import { IconCheck } from "@/components/ui/icons";
 import { WhatsappManager } from "./whatsapp-manager";
 
 export const metadata = { title: "WhatsApp" };
+
+const VANTAGENS = [
+  "Confirmação com o Pix do sinal assim que ela agenda",
+  "Lembrete na véspera: menos falta e menos horário vazio",
+  "Aviso de manutenção na hora certa, para ela voltar",
+  "Sai do seu número, com o seu jeito de escrever",
+];
 
 /** Número gravado com 55 → (48) 99999-9999. */
 function telefoneLegivel(phone: string | null): string | null {
@@ -40,10 +49,24 @@ export default async function WhatsappPage() {
         />
         <Card>
           <CardBody>
-            <p className="text-[16px] font-semibold text-ink">Liberado para quem assina</p>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-soft">
-              No teste grátis, suas mensagens ficam prontas na Fila e você manda em um toque. Assinando,
-              as confirmações e os lembretes passam a sair sozinhos pelo seu número, sem você abrir o app.
+            <p className="text-[18px] font-bold tracking-[-0.02em] text-ink">Seu WhatsApp trabalhando sozinho</p>
+            <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
+              Assim fica a conversa com a sua cliente, sem você abrir o app:
+            </p>
+            <div className="mt-4">
+              <ConversaExemplo studioName={professional.studioName} />
+            </div>
+            <ul className="mt-5 space-y-2.5">
+              {VANTAGENS.map((v) => (
+                <li key={v} className="flex gap-2.5 text-[14px] leading-snug text-ink">
+                  <IconCheck width={17} height={17} className="mt-0.5 shrink-0 text-success" />
+                  {v}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 rounded-[14px] bg-surface-sunken px-3.5 py-3 text-[13px] leading-relaxed text-ink-soft">
+              <span className="font-semibold text-ink">Liberado para quem assina.</span> No teste grátis, essas
+              mensagens já ficam prontas na Fila e você manda em um toque.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <Link href="/assinatura" className={buttonClasses("primary", "md")}>

@@ -39,6 +39,8 @@ import {
 } from "@/components/home/pros";
 import { getGamification } from "@/lib/domain/gamification";
 import { GamificationHomeCard } from "@/components/gamificacao/home-card";
+import { WhatsappConviteCard } from "@/components/whatsapp/vitrine";
+import { estadoWhatsapp } from "@/lib/whatsapp/vitrine";
 
 export const metadata = { title: "Meu dia" };
 
@@ -119,6 +121,7 @@ export default async function HomePage() {
   const tz = professional.timezone;
   const now = new Date();
   const scope = appointmentScope(viewer);
+  const whatsapp = isOwner ? await estadoWhatsapp(professional) : null;
 
   const { start: todayStart, end: todayEnd } = localDayRange(now, tz);
   const todayKey = localDayKey(now, tz);
@@ -421,6 +424,10 @@ export default async function HomePage() {
           }))}
         />
       </HomeSection>
+
+      {whatsapp && whatsapp !== "conectado" ? (
+        <WhatsappConviteCard estado={whatsapp} studioName={professional.studioName} />
+      ) : null}
 
       {alerts.length > 0 ? (
         <HomeSection title="Precisa de atenção">

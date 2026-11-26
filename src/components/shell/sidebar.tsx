@@ -20,7 +20,9 @@ import {
   IconSettings,
   IconTrophy,
   IconUsers,
+  IconWhatsApp,
 } from "@/components/ui/icons";
+import type { EstadoWhatsapp } from "@/lib/whatsapp/vitrine";
 import { cn } from "@/lib/cn";
 import { sairDaConta } from "./sign-out-action";
 import { SupportButton } from "./support";
@@ -66,11 +68,14 @@ function NavItem({
   label,
   icon: Icon,
   active,
+  extra,
 }: {
   href: string;
   label: string;
   icon: typeof IconHome;
   active: boolean;
+  /** Indicador à direita (ex.: status do WhatsApp). */
+  extra?: React.ReactNode;
 }) {
   return (
     <Link
@@ -84,8 +89,21 @@ function NavItem({
       )}
     >
       <Icon width={19} height={19} strokeWidth={active ? 1.8 : 1.5} />
-      {label}
+      <span className="grow">{label}</span>
+      {extra}
     </Link>
+  );
+}
+
+/** Bolinha verde quando está saindo sozinho; senão, um convite discreto. */
+function WhatsappIndicador({ estado }: { estado: EstadoWhatsapp }) {
+  if (estado === "conectado") {
+    return <span className="h-2 w-2 shrink-0 rounded-full bg-[#4ade80]" aria-label="Conectado" />;
+  }
+  return (
+    <span className="shrink-0 rounded-full bg-frame-accent px-2 py-0.5 text-[10.5px] font-bold text-frame-accent-ink">
+      {estado === "ativar" ? "Ativar" : "Novo"}
+    </span>
   );
 }
 
@@ -96,6 +114,7 @@ export function Sidebar({
   slug,
   viewer = { isOwner: true, name: professionalName, memberId: null },
   noLink = true,
+  whatsapp = null,
 }: {
   studioName: string;
   /** Nome da dona do estúdio. */
@@ -105,6 +124,8 @@ export function Sidebar({
   viewer?: ShellViewer;
   /** A funcionária atende pelo link público? (senão, não há "meu link") */
   noLink?: boolean;
+  /** Só a dona: situação do WhatsApp automático (nulo = não mostra o item). */
+  whatsapp?: EstadoWhatsapp | null;
 }) {
   const pathname = usePathname();
   const [copiado, setCopiado] = useState(false);
@@ -162,6 +183,15 @@ export function Sidebar({
               {principal.map((item) => (
                 <NavItem key={item.href} {...item} active={ativo(pathname, item.href)} />
               ))}
+              {whatsapp ? (
+                <NavItem
+                  href="/config/whatsapp"
+                  label="WhatsApp"
+                  icon={IconWhatsApp}
+                  active={ativo(pathname, "/config/whatsapp")}
+                  extra={<WhatsappIndicador estado={whatsapp} />}
+                />
+              ) : null}
             </div>
             {equipe ? null : (
               <>

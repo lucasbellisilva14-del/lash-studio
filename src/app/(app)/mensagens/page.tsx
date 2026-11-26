@@ -9,6 +9,8 @@ import {
   type QueueListItem,
 } from "@/components/mensagens/queue-list";
 import { AvulsaSheet } from "@/components/mensagens/avulsa-sheet";
+import { WhatsappConviteFaixa } from "@/components/whatsapp/vitrine";
+import { estadoWhatsapp } from "@/lib/whatsapp/vitrine";
 import { getProDirectory, withProView, type ProDirectory } from "@/components/home/pros";
 import { prisma } from "@/lib/prisma";
 import { requireProfessional, requireViewer, type Viewer } from "@/lib/session";
@@ -264,6 +266,8 @@ export default async function MensagensPage(props: PageProps<"/mensagens">) {
     auto: log.auto,
   }));
 
+  const whatsapp = viewer.isOwner ? await estadoWhatsapp(professional) : null;
+
   return (
     <>
       <PageHeader
@@ -282,6 +286,7 @@ export default async function MensagensPage(props: PageProps<"/mensagens">) {
           ) : undefined
         }
       />
+      {whatsapp && whatsapp !== "conectado" ? <WhatsappConviteFaixa estado={whatsapp} /> : null}
       <QueueList items={items} done={done} />
       {avulsaClient ? <AvulsaSheet client={avulsaClient} /> : null}
     </>

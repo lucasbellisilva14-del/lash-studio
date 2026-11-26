@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireProfessional, requireViewer } from "@/lib/session";
+import { estadoWhatsapp } from "@/lib/whatsapp/vitrine";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { SupportButton } from "@/components/shell/support";
@@ -16,6 +17,7 @@ import {
   IconScissors,
   IconSettings,
   IconTrophy,
+  IconWhatsApp,
 } from "@/components/ui/icons";
 
 export const metadata = { title: "Mais" };
@@ -98,9 +100,38 @@ export default async function MaisPage() {
     );
   }
 
+  const whatsapp = await estadoWhatsapp(professional);
+
   return (
     <div>
       <PageHeader title={professional.studioName} subtitle={professional.name} />
+
+      <Link
+        href="/config/whatsapp"
+        className="mb-4 flex items-center gap-3.5 rounded-[22px] bg-surface px-4 py-3.5 shadow-[var(--shadow-card)] ring-1 ring-[rgb(23_21_30/0.04)] hover:bg-surface-muted transition-colors"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+          <IconWhatsApp width={20} height={20} />
+        </span>
+        <span className="min-w-0 grow">
+          <span className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+            WhatsApp automático
+            {whatsapp === "conectado" ? (
+              <span className="rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-bold text-success">Ligado</span>
+            ) : (
+              <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-ink">
+                {whatsapp === "ativar" ? "Ativar" : "Novo"}
+              </span>
+            )}
+          </span>
+          <span className="block text-[13px] leading-snug text-ink-soft">
+            {whatsapp === "conectado"
+              ? "Confirmações e lembretes saindo sozinhos"
+              : "Confirmações e lembretes saindo sozinhos do seu número"}
+          </span>
+        </span>
+        <IconChevronRight className="shrink-0 text-ink-faint" width={18} height={18} />
+      </Link>
 
       <Card className="divide-y divide-line overflow-hidden">
         {gestao.map((item) => (
