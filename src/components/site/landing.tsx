@@ -465,8 +465,18 @@ export function Landing({
               return (
                 <Revelar key={k} atraso={i * 100}>
                   <div className={`flex h-full flex-col rounded-[30px] p-8 ${destaque ? "bg-white text-ink" : "bg-white/[0.06] ring-1 ring-white/12"}`}>
-                    <p className={`text-[14px] font-bold ${destaque ? "text-[#6b5f93]" : "text-[#cfc6ea]"}`}>{plano.label}</p>
-                    <p className="mt-3 text-[44px] font-extrabold tracking-[-0.05em]">
+                    <p className={`flex flex-wrap items-center gap-2 text-[14px] font-bold ${destaque ? "text-[#6b5f93]" : "text-[#cfc6ea]"}`}>
+                      {plano.label}
+                      {plano.precoAntesCents ? (
+                        <span className="rounded-full bg-[#3ddc84] px-2.5 py-0.5 text-[12px] font-bold text-[#1d1729]">Preço de lançamento</span>
+                      ) : null}
+                    </p>
+                    {plano.precoAntesCents ? (
+                      <p className={`mt-3 text-[16px] line-through ${destaque ? "text-ink-faint" : "text-white/45"}`}>
+                        {formatBRL(plano.precoAntesCents)}/mês
+                      </p>
+                    ) : null}
+                    <p className={`${plano.precoAntesCents ? "mt-0.5" : "mt-3"} text-[44px] font-extrabold tracking-[-0.05em]`}>
                       {formatBRL(plano.priceCents)}
                       <span className={`text-[16px] font-semibold tracking-normal ${destaque ? "text-ink-soft" : "text-white/55"}`}> /mês</span>
                     </p>
@@ -489,6 +499,7 @@ export function Landing({
           </div>
           <p className="mt-6 text-center text-[13px] text-white/50">
             {TRIAL_DIAS} dias grátis em qualquer plano. A primeira cobrança só acontece no fim do teste.
+            {PLANS.SOLO.precoAntesCents ? " Preço de lançamento por tempo limitado: quem entra agora mantém o valor enquanto for assinante." : ""}
           </p>
         </div>
       </section>

@@ -3,9 +3,14 @@
  * O preço fica congelado em Professional.planPriceCents (o admin pode calibrar).
  */
 
+/**
+ * Preço de lançamento (dez/2026): o Solo sai por R$ 29,90 em vez de R$ 49,90.
+ * Quem entra agora fica com o valor congelado (planPriceCents). Para encerrar,
+ * volte priceCents para 4990 e precoAntesCents para null.
+ */
 export const PLANS = {
-  SOLO: { label: "Lash solo", priceCents: 4990, descricao: "Para quem atende sozinha" },
-  EMPRESA: { label: "Empresa", priceCents: 12000, descricao: "Estúdio com equipe e comissões" },
+  SOLO: { label: "Lash solo", priceCents: 2990, precoAntesCents: 4990 as number | null, descricao: "Para quem atende sozinha" },
+  EMPRESA: { label: "Empresa", priceCents: 12000, precoAntesCents: null as number | null, descricao: "Estúdio com equipe e comissões" },
 } as const;
 
 export type PlanKey = keyof typeof PLANS;

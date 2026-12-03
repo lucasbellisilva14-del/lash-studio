@@ -25,11 +25,11 @@ export function CriarContaForm() {
         <Input id="ad-senha" name="senha" placeholder="senha provisória" required minLength={8} />
       </Field>
       <Field label="Mensalidade (R$)" htmlFor="ad-preco" hint="Preço calibrado dessa cliente">
-        <Input id="ad-preco" name="preco" defaultValue="49,90" placeholder="49,90" required inputMode="decimal" />
+        <Input id="ad-preco" name="preco" defaultValue="29,90" placeholder="29,90" required inputMode="decimal" />
       </Field>
       <Field label="Plano" htmlFor="ad-plano" hint="Com equipe, o Lash solo sobe para Empresa sozinho">
         <Select id="ad-plano" name="plano" defaultValue="SOLO">
-          <option value="SOLO">Lash solo (R$ 49,90)</option>
+          <option value="SOLO">Lash solo (R$ 29,90)</option>
           <option value="EMPRESA">Empresa (R$ 120,00)</option>
         </Select>
       </Field>
