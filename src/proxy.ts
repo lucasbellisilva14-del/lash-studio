@@ -20,6 +20,7 @@ const PUBLIC_PATHS = [
   "/agendar", // link público de agendamento (/agendar/[slug])
   "/convite", // convite da equipe: a funcionária cria a senha (/convite/[token])
   "/comecar", // cadastro pela própria cliente (teste grátis)
+  "/teste-gratis", // página de conversão dos anúncios (cadastro na própria página)
   "/termos",
   "/privacidade",
   "/inicio", // landing page de vendas

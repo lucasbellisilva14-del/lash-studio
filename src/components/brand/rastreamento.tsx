@@ -18,7 +18,7 @@ const GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 const GOOGLE_CADASTRO = process.env.NEXT_PUBLIC_GOOGLE_ADS_CADASTRO;
 
 /** Só nas páginas de venda: dentro do app não rastreia nada. */
-const PAGINAS = ["/", "/inicio", "/login", "/comecar", "/assinatura"];
+const PAGINAS = ["/", "/inicio", "/login", "/comecar", "/teste-gratis", "/assinatura"];
 
 type Janela = Window & {
   fbq?: (...args: unknown[]) => void;
