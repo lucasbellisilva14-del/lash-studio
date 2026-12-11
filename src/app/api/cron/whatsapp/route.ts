@@ -51,6 +51,10 @@ const ESTUDIOS_EM_PARALELO = 8;
 const QUEDA_CONFIRMADA_MS = 3 * 60_000;
 /** Depois de um erro do servidor, espera isso antes de tentar de novo. */
 const PAUSA_APOS_ERRO_MS = 2 * 60_000;
+/** Fila vazia: só monta de novo depois disso (montar a fila é o que mais gasta CPU). */
+const PAUSA_FILA_VAZIA_MS = 5 * 60_000;
+/** Conexão parada (sem nada para enviar agora) tem a saúde conferida a cada X minutos. */
+const SAUDE_A_CADA_MIN = 5;
 const ORDEM: readonly TemplateKind[] = TIPOS_AUTOMATICOS;
 
 function minutosLocais(agora: Date, tz: string): number {
@@ -233,9 +237,19 @@ async function enviarProxima(estado: Estado): Promise<Resultado> {
   const enviadasHoje = conexao.sentDay === hoje ? conexao.sentToday : 0;
   if (enviadasHoje >= conexao.dailyLimit) return "parar";
 
+  const montouAgora = estado.fila === null;
   estado.fila ??= await montarFila(conexao, agora);
   const item = estado.fila.shift();
-  if (!item) return "parar";
+  if (!item) {
+    // Nada para enviar: não monta a fila de novo nas próximas chamadas.
+    if (montouAgora) {
+      await prisma.whatsAppConnection.updateMany({
+        where: { id: conexao.id, OR: [{ nextSendAt: null }, { nextSendAt: { lte: agora } }] },
+        data: { nextSendAt: new Date(agora.getTime() + PAUSA_FILA_VAZIA_MS) },
+      });
+    }
+    return "parar";
+  }
   if (await jaSaiu(conexao.professionalId, item)) return "pulada";
 
   // Reserva a vez (duas chamadas cruzadas não mandam ao mesmo tempo).
@@ -349,13 +363,20 @@ async function rodada() {
   const conexoes = await carregarConexoes();
 
   const prontas: Conexao[] = [];
+  const conferirTodas = agora.getUTCMinutes() % SAUDE_A_CADA_MIN === 0;
   await emParalelo(
     conexoes.filter((c) => c.status === "CONECTADO"),
     ESTUDIOS_EM_PARALELO,
     async (conexao) => {
-      if ((await conferirConexao(conexao, agora)) && conexao.autoSend && whatsappAutomaticoLiberado(conexao.professional, agora)) {
-        prontas.push(conexao);
-      }
+      // Só vale tentar enviar se tem algum tipo ligado no horário e já é a vez.
+      const minutos = minutosLocais(agora, conexao.professional.timezone);
+      const temJanela = [...tiposLigados(conexao.autoKinds)].some((k) => podeAgora(k, minutos));
+      const ehAVez = !conexao.nextSendAt || conexao.nextSendAt.getTime() <= agora.getTime() + ORCAMENTO_MS;
+      const candidata =
+        conexao.autoSend && temJanela && ehAVez && whatsappAutomaticoLiberado(conexao.professional, agora);
+      // Saúde: sempre que vai enviar, quando está acompanhando uma queda, ou a cada poucos minutos.
+      if (!candidata && !conexao.closedSince && !conferirTodas) return;
+      if ((await conferirConexao(conexao, agora)) && candidata) prontas.push(conexao);
     },
   );
 
